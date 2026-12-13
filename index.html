@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JengaSmart TZ | Kokotoa Gharama za Ujenzi & Bei za Vifaa Leo</title>
+  <meta name="description" content="Kokotoa idadi ya matofali, saruji, nondo, na mabati bure. Linganisha bei za vifaa vya ujenzi Dar es Salaam (Goba, Kigamboni, Bunju) na agiza kwa M-Pesa." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes ticker {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .animate-ticker {
+      display: flex;
+      width: max-content;
+      animation: ticker 28s linear infinite;
+    }
+    .animate-ticker:hover {
+      animation-play-state: paused;
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea { position: absolute; left: 0; top: 0; width: 100%; background: white; padding: 20px; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased">
+
+  <!-- Sticky Top Navigation -->
+  <header class="sticky top-0 z-40 bg-emerald-900 text-white shadow-md no-print">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="w-9 h-9 rounded-lg bg-amber-400 text-emerald-950 font-extrabold flex items-center justify-center text-lg shadow">JS</div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg leading-tight">JengaSmart <span class="text-amber-400">TZ</span></h1>
+          <p class="text-[11px] text-emerald-200" data-sw="Ujenzi wa Uhakika & Bei Halisi" data-en="Smart Building & Live Material Quotes">Ujenzi wa Uhakika & Bei Halisi</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="openAdminModal()" class="text-xs bg-emerald-800 hover:bg-emerald-700 border border-emerald-600 px-2.5 py-1.5 rounded-lg font-medium transition">
+          🏪 <span data-sw="Duka Admin" data-en="Shop Admin">Duka Admin</span>
+        </button>
+        <button id="langToggle" onclick="toggleLang()" class="text-xs bg-amber-400 text-emerald-950 font-bold px-3 py-1.5 rounded-lg shadow hover:bg-amber-300 transition">
+          EN / SW
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Market Ticker -->
+    <div class="bg-emerald-950 text-xs py-1.5 overflow-hidden border-t border-emerald-800">
+      <div class="animate-ticker gap-8 px-4 items-center" id="marketTicker">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-5xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- Hero Banner -->
+    <section class="bg-gradient-to-r from-emerald-800 to-teal-700 rounded-2xl p-5 sm:p-6 text-white shadow-lg no-print">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="inline-block bg-amber-400 text-emerald-950 text-[11px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wide mb-2" data-sw="Kikokotoo cha Ujenzi Tanzania" data-en="Tanzania Construction Estimator">Kikokotoo cha Ujenzi Tanzania</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold leading-snug" data-sw="Kokotoa Vifaa Vya Ujenzi na Linganisha Bei za Maduka Leo" data-en="Calculate Building Materials & Compare Local Hardware Prices">Kokotoa Vifaa Vya Ujenzi na Linganisha Bei za Maduka Leo</h2>
+          <p class="text-xs sm:text-sm text-emerald-100 mt-1" data-sw="Epuka makadirio ya uongo. Pata idadi kamili ya matofali, saruji, nondo, na mabati kisha agiza kwa M-Pesa." data-en="Avoid inflated fundi estimates. Get exact block, cement, rebar & roofing quantities and order locally.">Epuka makadirio ya uongo. Pata idadi kamili ya matofali, saruji, nondo, na mabati kisha agiza kwa M-Pesa.</p>
+        </div>
+        <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3 border border-white/20 text-xs shrink-0">
+          <div class="text-amber-300 font-bold">📍 Dar es Salaam Zones</div>
+          <div class="text-emerald-100 mt-0.5">Goba • Kigamboni • Bunju • Mbezi • Chanika</div>
+          <div class="text-[11px] text-emerald-200 mt-1" id="lastUpdatedBadge">Updated Today 08:30 AM</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6-Stage Calculator Tabs -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden no-print">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between flex-wrap gap-2">
+        <h3 class="font-bold text-slate-800 text-sm sm:text-base" data-sw="1. Chagua Hatua ya Ujenzi" data-en="1. Select Construction Stage">1. Chagua Hatua ya Ujenzi</h3>
+        <span class="text-xs text-slate-500" data-sw="Vipimo vya kawaida vya Tanzania (+5% hadi 10% ziada)" data-en="Standard Tanzanian dimensions (+5% to 10% wastage)">Vipimo vya kawaida vya Tanzania (+5% hadi 10% ziada)</span>
+      </div>
+
+      <!-- Stage Buttons -->
+      <div class="grid grid-cols-3 sm:grid-cols-6 border-b border-slate-200 bg-slate-50 text-xs font-semibold">
+        <button onclick="switchStage('walling')" id="tab-walling" class="stage-tab py-3 px-2 border-b-2 border-emerald-600 text-emerald-700 bg-white">🧱 <span data-sw="Kuta" data-en="Walling">Kuta</span></button>
+        <button onclick="switchStage('foundation')" id="tab-foundation" class="stage-tab py-3 px-2 border-b-2 border-transparent text-slate-600 hover:text-emerald-700">🏗️ <span data-sw="Msingi" data-en="Foundation">Msingi</span></button>
+        <button onclick="switchStage('slab')" id="tab-slab" class="stage-tab py-3 px-2 border-b-2 border-transparent text-slate-600 hover:text-emerald-700">⬜ <span data-sw="Jamvi" data-en="Floor Slab">Jamvi</span></button>
+        <button onclick="switchStage('roofing')" id="tab-roofing" class="stage-tab py-3 px-2 border-b-2 border-transparent text-slate-600 hover:text-emerald-700">🏠 <span data-sw="Paa" data-en="Roofing">Paa</span></button>
+        <button onclick="switchStage('plaster')" id="tab-plaster" class="stage-tab py-3 px-2 border-b-2 border-transparent text-slate-600 hover:text-emerald-700">🪣 <span data-sw="Plasta" data-en="Plaster">Plasta</span></button>
+        <button onclick="switchStage('fence')" id="tab-fence" class="stage-tab py-3 px-2 border-b-2 border-transparent text-slate-600 hover:text-emerald-700">🚧 <span data-sw="Fensi" data-en="Fence">Fensi</span></button>
+      </div>
+
+      <!-- Stage Forms -->
+      <div class="p-5">
+        <!-- WALLING -->
+        <div id="form-walling" class="stage-form grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1" data-sw="Jumla ya Urefu wa Kuta (Mita)" data-en="Total Wall Length (Meters)">Jumla ya Urefu wa Kuta (Mita)</label>
+            <input type="number" id="wall-len" value="16" min="1" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1" data-sw="Kimo cha Ukuta (Mita)" data-en="Wall Height (Meters)">Kimo cha Ukuta (Mita)</label>
+            <input type="number" id="wall-height" value="3.0" step="0.1" min="1" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1" data-sw="Aina ya Tofali" data-en="Block Size">Aina ya Tofali</label>
+            <select id="wall-block" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+              <option value="6">Tofali la Inchi 6 (450×230×150mm)</option>
+              <option value="5">Tofali la Inchi 5 (450×230×125mm)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1" data-sw="Idadi ya Milango" data-en="Number of Doors">Idadi ya Milango</label>
+            <input type="number" id="wall-doors" value="1" min="0" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1" data-sw="Idadi ya Madirisha" data-en="Number of Windows">Idadi ya Madirisha</label>
+            <input type="number" id="wall-windows" value="2" min="0" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+          </div>
+          <div class="flex items-end">
+            <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer pb-2">
+              <input type="checkbox" id="wall-ringbeam" checked class="w-4 h-4 text-emerald-600 rounded" />
+              <span data-sw="Jumuisha Linta (Ring Beam 12mm)" data-en="Include Ring Beam (12mm Nondo)">Jumuisha Linta (Ring Beam 12mm)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- FOUNDATION -->
+        <div id="form-foundation" class="stage-form hidden grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1" data-sw="Urefu wa Mtaro wa Msingi (Mita)" data-en="Total Trench Length (Meters)">Urefu wa Mtaro wa Msingi (Mita)</label>
+            <input type="number" id="fnd-len" value="36" min="1" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1" data-sw="Upana wa Msingi (Mita)" data-en="Trench Width (Meters)">Upana wa Msingi (Mita)</label>
+            <input type="number" id="fnd-width" value="0.6" step="0.05" min="0.3" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1" data-sw="Kozi za Tofali za Msingi" data-en="Foundation Block Courses">Kozi za Tofali za Msingi</label>
+            <input type="number" id="fnd-courses" value="4" min="1" max="10" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+        </div>
+
+        <!-- FLOOR SLAB -->
+        <div id="form-slab" class="stage-form hidden grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1" data-sw="Urefu wa Nyumba (Mita)" data-en="Building Length (Meters)">Urefu wa Nyumba (Mita)</label>
+            <input type="number" id="slab-len" value="10" min="1" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1" data-sw="Upana wa Nyumba (Mita)" data-en="Building Width (Meters)">Upana wa Nyumba (Mita)</label>
+            <input type="number" id="slab-width" value="8" min="1" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1" data-sw="Unene wa Jamvi (mm)" data-en="Slab Thickness (mm)">Unene wa Jamvi (mm)</label>
+            <select id="slab-thick" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+              <option value="0.10">100mm (Inchi 4 - Kawaida)</option>
+              <option value="0.15">150mm (Inchi 6 - Imara Zaidi)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- ROOFING -->
+        <div id="form-roofing" class="stage-form hidden grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1" data-sw="Urefu wa Nyumba (Mita)" data-en="House Length (Meters)">Urefu wa Nyumba (Mita)</label>
+            <input type="number" id="roof-len" value="10" min="1" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1" data-sw="Upana wa Nyumba (Mita)" data-en="House Width (Meters)">Upana wa Nyumba (Mita)</label>
+            <input type="number" id="roof-width" value="8" min="1" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1" data-sw="Muundo wa Paa" data-en="Roof Style">Muundo wa Paa</label>
+            <select id="roof-style" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+              <option value="gable">Gable (Mgongo wa Tembo)</option>
+              <option value="hip">Hip (Paa la Pembe Nne)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- PLASTERING -->
+        <div id="form-plaster" class="stage-form hidden grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1" data-sw="Eneo la Kuta za Plasta (m²)" data-en="Total Wall Area (m²)">Eneo la Kuta za Plasta (m²)</label>
+            <input type="number" id="pls-area" value="95" min="1" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1" data-sw="Pande za Kupiga Plasta" data-en="Plaster Sides">Pande za Kupiga Plasta</label>
+            <select id="pls-sides" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+              <option value="2">Ndani na Nje (Pande 2)</option>
+              <option value="1">Upande Mmoja Tu</option>
+            </select>
+          </div>
+          <div class="flex items-end">
+            <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer pb-2">
+              <input type="checkbox" id="pls-skim" checked class="w-4 h-4 text-emerald-600 rounded" />
+              <span data-sw="Jumuisha White Cement / Skimming" data-en="Include White Cement Skimming">Jumuisha White Cement / Skimming</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- FENCE -->
+        <div id="form-fence" class="stage-form hidden grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1" data-sw="Urefu wa Kiwanja (Mita)" data-en="Plot Length (Meters)">Urefu wa Kiwanja (Mita)</label>
+            <input type="number" id="fnc-len" value="20" min="1" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1" data-sw="Upana wa Kiwanja (Mita)" data-en="Plot Width (Meters)">Upana wa Kiwanja (Mita)</label>
+            <input type="number" id="fnc-width" value="20" min="1" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1" data-sw="Kimo cha Fensi (Mita)" data-en="Fence Height (Meters)">Kimo cha Fensi (Mita)</label>
+            <input type="number" id="fnc-height" value="2.4" step="0.1" min="1" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-3">
+          <button onclick="calculateCurrentStage()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow transition">
+            🧮 <span data-sw="Kokotoa Vifaa Sasa" data-en="Calculate Materials Now">Kokotoa Vifaa Sasa</span>
+          </button>
+          <button onclick="addToMasterBasket()" class="bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold text-sm px-4 py-2.5 rounded-xl shadow-sm transition">
+            ➕ <span data-sw="Ongeza Kwenye Mradi Mzima" data-en="Add to Full Project Basket">Ongeza Kwenye Mradi Mzima</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Instant BOQ Output & Print Area -->
+    <section id="printArea" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3 mb-4">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700" data-sw="Orodha ya Vifaa (Bill of Quantities)" data-en="Bill of Quantities (BOQ)">Orodha ya Vifaa (Bill of Quantities)</span>
+          <h3 class="font-extrabold text-lg text-slate-900" id="boqTitle">Makadirio: Kuta & Linta</h3>
+        </div>
+        <div class="flex items-center gap-2 no-print">
+          <button onclick="shareWhatsApp()" class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg flex items-center gap-1.5 shadow-sm">
+            💬 <span data-sw="Tuma WhatsApp" data-en="Share WhatsApp">Tuma WhatsApp</span>
+          </button>
+          <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-lg">
+            🖨️ <span data-sw="Pakua PDF / Print" data-en="Export PDF / Print">Pakua PDF / Print</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- BOQ Table -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 text-xs text-slate-500 uppercase">
+              <th class="py-2" data-sw="Kifaa" data-en="Material">Kifaa</th>
+              <th class="py-2" data-sw="Idadi" data-en="Quantity">Idadi</th>
+              <th class="py-2" data-sw="Kipimo" data-en="Unit">Kipimo</th>
+              <th class="py-2 text-right" data-sw="Bei Elekezi (TZS)" data-en="Est. Cost (TZS)">Bei Elekezi (TZS)</th>
+            </tr>
+          </thead>
+          <tbody id="boqTableBody" class="divide-y divide-slate-100">
+            <!-- Populated by JS -->
+          </tbody>
+          <tfoot>
+            <tr class="border-t-2 border-slate-300 font-extrabold text-slate-900 bg-slate-50">
+              <td colspan="3" class="py-3 px-2" data-sw="JUMLA KUU YA VIFAA (Bila Usafiri)" data-en="TOTAL MATERIAL ESTIMATE (Excl. Delivery)">JUMLA KUU YA VIFAA (Bila Usafiri)</td>
+              <td class="py-3 px-2 text-right text-emerald-700 text-base" id="boqTotalCost">TZS 0</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <!-- Master Project Basket Banner -->
+      <div id="masterBasketBar" class="hidden mt-4 p-3 bg-amber-50 border border-amber-200 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs no-print">
+        <div>
+          <span class="font-bold text-amber-900">📦 <span data-sw="Mradi Mzima (Hatua Zilizokusanywa):" data-en="Full Project Basket:">Mradi Mzima (Hatua Zilizokusanywa):</span></span>
+          <span id="basketSummaryText" class="text-amber-800 ml-1"></span>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="viewMasterBasket()" class="bg-amber-500 text-white font-bold px-3 py-1 rounded-lg">Ona Jumla Yote</button>
+          <button onclick="clearMasterBasket()" class="text-amber-800 underline">Futa</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Local Hardware Quote Comparison -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 no-print">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div>
+          <h3 class="font-bold text-slate-900 text-base" data-sw="2. Linganisha Bei za Maduka Karibu na Site Yako" data-en="2. Compare Verified Hardware Quotes Near Your Site">2. Linganisha Bei za Maduka Karibu na Site Yako</h3>
+          <p class="text-xs text-slate-500" data-sw="Chagua eneo la kiwanja chako kuona gharama halisi pamoja na usafiri wa Kirikuu/Canter." data-en="Select your plot neighborhood to see live quotes including local truck delivery.">Chagua eneo la kiwanja chako kuona gharama halisi pamoja na usafiri wa Kirikuu/Canter.</p>
+        </div>
+        <select id="zoneSelect" onchange="renderSuppliers()" class="border-2 border-emerald-600 rounded-xl px-3 py-2 text-sm font-bold text-emerald-900 bg-emerald-50">
+          <option value="Goba">📍 Goba / Mbezi Mwisho</option>
+          <option value="Kigamboni">📍 Kigamboni / Kibada</option>
+          <option value="Bunju">📍 Bunju / Mbweni</option>
+          <option value="Chanika">📍 Chanika / Buyuni</option>
+          <option value="Mbezi Beach">📍 Mbezi Beach / Tegeta</option>
+        </select>
+      </div>
+
+      <div id="supplierList" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Order / M-Pesa Modal -->
+  <div id="orderModal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h4 class="font-extrabold text-slate-900" id="modalShopName">Thibitisha Oda Yako</h4>
+        <button onclick="closeOrderModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+      </div>
+      <div class="bg-emerald-50 p-3 rounded-xl text-xs space-y-1 text-emerald-900">
+        <div class="flex justify-between"><span>Eneo la Site:</span><strong id="modalZone">Goba</strong></div>
+        <div class="flex justify-between"><span>Jumla ya Vifaa + Usafiri:</span><strong id="modalTotal" class="text-sm">TZS 0</strong></div>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold mb-1">Namba Yako ya Simu (M-Pesa / Mixx by Yas)</label>
+          <input type="tel" id="buyerPhone" placeholder="07XX XXX XXX" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Njia ya Malipo</label>
+          <select id="payMethod" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            <option value="cod">Lipa Vifaa Vikifika Site (Pay on Delivery)</option>
+            <option value="escrow">JengaSmart Escrow (M-Pesa / Mixx STK Push)</option>
+          </select>
+        </div>
+      </div>
+      <button onclick="confirmOrder()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 rounded-xl text-sm shadow">
+        ✅ Tuma Oda Kwa Duka & WhatsApp
+      </button>
+    </div>
+  </div>
+
+  <!-- Supplier Price Update Modal (Duka Admin) -->
+  <div id="adminModal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h4 class="font-extrabold text-slate-900">🏪 Duka Admin: Sasisha Bei za Leo</h4>
+        <button onclick="closeAdminModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+      </div>
+      <p class="text-xs text-slate-500">Wauzaji wa hardware wanaweza kubadilisha bei elekezi za siku hapa.</p>
+      <div class="space-y-2.5 text-xs" id="adminPriceInputs">
+        <!-- Populated by JS -->
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button onclick="saveAdminPrices()" class="flex-1 bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm">Hifadhi Bei Mpya</button>
+        <button onclick="resetDefaultPrices()" class="px-3 py-2.5 border border-slate-300 rounded-xl text-xs font-semibold">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Default Tanzania Market Prices (TZS)
+    const DEFAULT_PRICES = {
+      cement: { name: "Saruji / Cement 42.5N (50kg)", unit: "Mifuko (Bags)", price: 17500 },
+      block6: { name: "Tofali la Inchi 6 (Imara)", unit: "Pisi (Pcs)", price: 1450 },
+      block5: { name: "Tofali la Inchi 5", unit: "Pisi (Pcs)", price: 1250 },
+      sand: { name: "Mchanga Mzuri (River Sand)", unit: "Kirikuu (~1.4m³)", price: 45000 },
+      kokoto: { name: "Kokoto (Aggregates)", unit: "Kirikuu (~1.4m³)", price: 65000 },
+      rebar12: { name: "Nondo 12mm (12m Standard)", unit: "Pisi (Bars)", price: 23500 },
+      rebar8: { name: "Nondo 8mm (Ringi / Stirrups)", unit: "Pisi (Bars)", price: 11500 },
+      mabati: { name: "Bati 28G (3m IT4 / Corrugated)", unit: "Pisi (Sheets)", price: 24000 },
+      timber: { name: "Mbao za Paa (2×4 & 2×3 Treated)", unit: "Pisi (Pieces)", price: 7500 },
+      gypsum: { name: "White Cement / Gypsum Skimming", unit: "Mifuko (Bags)", price: 22000 }
+    };
+
+    let prices = JSON.parse(localStorage.getItem('jengasmart_prices')) || JSON.parse(JSON.stringify(DEFAULT_PRICES));
+    let currentLang = 'sw';
+    let currentStage = 'walling';
+    let currentBOQ = [];
+    let currentTotal = 0;
+    let masterBasket = [];
+    let selectedSupplier = null;
+
+    const SUPPLIERS = {
+      "Goba": [
+        { name: "Goba Kwa Awadhi Hardware", factor: 1.00, delivery: 25000, rating: "4.9 ★", phone: "255700111222", badge: "Verified Top" },
+        { name: "Mbezi Mwisho Building Hub", factor: 0.98, delivery: 35000, rating: "4.7 ★", phone: "255700333444", badge: "Bei Nafuu" },
+        { name: "Matosa Block & Cement Yard", factor: 1.02, delivery: 20000, rating: "4.8 ★", phone: "255700555666", badge: "Fast Kirikuu" }
+      ],
+      "Kigamboni": [
+        { name: "Kibada Junction Hardware", factor: 1.01, delivery: 25000, rating: "4.9 ★", phone: "255700111222", badge: "Verified Top" },
+        { name: "Ferry Steel & Cement Depot", factor: 0.97, delivery: 40000, rating: "4.6 ★", phone: "255700333444", badge: "Jumla" },
+        { name: "Dege Eco Block Makers", factor: 1.00, delivery: 20000, rating: "4.8 ★", phone: "255700555666", badge: "Fast Kirikuu" }
+      ],
+      "Bunju": [
+        { name: "Bunju B Construction Mart", factor: 1.00, delivery: 25000, rating: "4.8 ★", phone: "255700111222", badge: "Verified Top" },
+        { name: "Mbweni Teta Hardware", factor: 1.02, delivery: 20000, rating: "4.7 ★", phone: "255700333444", badge: "Karibu na Site" },
+        { name: "Boko Chama Steel & Timber", factor: 0.98, delivery: 35000, rating: "4.9 ★", phone: "255700555666", badge: "Bei Nafuu" }
+      ],
+      "Chanika": [
+        { name: "Chanika Mwisho Vifaa vya Ujenzi", factor: 0.99, delivery: 20000, rating: "4.8 ★", phone: "255700111222", badge: "Verified Top" },
+        { name: "Buyuni Block & Sand Yard", factor: 1.01, delivery: 15000, rating: "4.7 ★", phone: "255700333444", badge: "Usafiri Nafuu" },
+        { name: "Pugu Kajiungeni Mega Hardware", factor: 0.97, delivery: 40000, rating: "4.8 ★", phone: "255700555666", badge: "Jumla" }
+      ],
+      "Mbezi Beach": [
+        { name: "Africana Building Supplies", factor: 1.02, delivery: 25000, rating: "4.9 ★", phone: "255700111222", badge: "Verified Top" },
+        { name: "Tegeta Kibaoni Steel & Cement", factor: 0.98, delivery: 30000, rating: "4.8 ★", phone: "255700333444", badge: "Bei Nafuu" },
+        { name: "Makonde Hardware Express", factor: 1.01, delivery: 20000, rating: "4.7 ★", phone: "255700555666", badge: "Fast Delivery" }
+      ]
+    };
+
+    function formatTZS(num) {
+      return "TZS " + Math.round(num).toLocaleString("en-US");
+    }
+
+    function renderTicker() {
+      const items = [
+        `📊 BEI ELEKEZI LEO (DAR):`,
+        `Saruji 42.5N: <b>${formatTZS(prices.cement.price)}</b>`,
+        `Tofali 6": <b>${formatTZS(prices.block6.price)}</b>`,
+        `Nondo 12mm: <b>${formatTZS(prices.rebar12.price)}</b>`,
+        `Mchanga (Kirikuu): <b>${formatTZS(prices.sand.price)}</b>`,
+        `Bati 28G (3m): <b>${formatTZS(prices.mabati.price)}</b>`
+      ].join(" &nbsp;&nbsp;•&nbsp;&nbsp; ");
+      document.getElementById("marketTicker").innerHTML = `<span>${items}</span><span>${items}</span>`;
+    }
+
+    function toggleLang() {
+      currentLang = currentLang === 'sw' ? 'en' : 'sw';
+      document.querySelectorAll('[data-sw]').forEach(el => {
+        el.textContent = el.getAttribute(`data-${currentLang}`);
+      });
+      calculateCurrentStage();
+    }
+
+    function switchStage(stage) {
+      currentStage = stage;
+      document.querySelectorAll('.stage-tab').forEach(btn => {
+        btn.classList.remove('border-emerald-600', 'text-emerald-700', 'bg-white');
+        btn.classList.add('border-transparent', 'text-slate-600');
+      });
+      const activeBtn = document.getElementById(`tab-${stage}`);
+      activeBtn.classList.add('border-emerald-600', 'text-emerald-700', 'bg-white');
+      activeBtn.classList.remove('border-transparent', 'text-slate-600');
+
+      document.querySelectorAll('.stage-form').forEach(f => f.classList.add('hidden'));
+      const activeForm = document.getElementById(`form-${stage}`);
+      activeForm.classList.remove('hidden');
+      activeForm.classList.add('grid');
+
+      calculateCurrentStage();
+    }
+
+    function calculateCurrentStage() {
+      let items = [];
+      let title = "";
+
+      if (currentStage === 'walling') {
+        title = currentLang === 'sw' ? "Makadirio: Kuta & Linta" : "Estimate: Walling & Ring Beam";
+        const len = parseFloat(document.getElementById('wall-len').value) || 0;
+        const h = parseFloat(document.getElementById('wall-height').value) || 0;
+        const blockType = document.getElementById('wall-block').value;
+        const doors = parseInt(document.getElementById('wall-doors').value) || 0;
+        const windows = parseInt(document.getElementById('wall-windows').value) || 0;
+        const hasRingBeam = document.getElementById('wall-ringbeam').checked;
+
+        const netArea = Math.max(0, (len * h) - (doors * 1.89) - (windows * 1.44));
+        const blocks = Math.ceil(netArea * 10 * 1.05);
+        let cementBags = Math.ceil(blocks / 60);
+        let sandTrips = Math.max(1, Math.ceil((cementBags * 0.14) / 1.4));
+
+        const blockKey = blockType === "6" ? "block6" : "block5";
+        items.push({ key: blockKey, qty: blocks });
+
+        if (hasRingBeam) {
+          const beamVol = len * 0.15 * 0.23;
+          cementBags += Math.ceil(beamVol * 6.3);
+          const rebar12 = Math.ceil((len * 4 / 12) * 1.1);
+          const rebar8 = Math.ceil(((len / 0.2) * 0.7) / 12);
+          const kokotoTrips = Math.max(1, Math.ceil((beamVol * 0.88) / 1.4));
+          items.push({ key: "rebar12", qty: rebar12 });
+          items.push({ key: "rebar8", qty: rebar8 });
+          items.push({ key: "kokoto", qty: kokotoTrips });
+        }
+        items.unshift({ key: "cement", qty: cementBags });
+        items.push({ key: "sand", qty: sandTrips });
+
+      } else if (currentStage === 'foundation') {
+        title = currentLang === 'sw' ? "Makadirio: Msingi (Substructure)" : "Estimate: Foundation";
+        const len = parseFloat(document.getElementById('fnd-len').value) || 0;
+        const w = parseFloat(document.getElementById('fnd-width').value) || 0;
+        const courses = parseInt(document.getElementById('fnd-courses').value) || 0;
+
+        const footingVol = len * w * 0.20;
+        const blocks = Math.ceil(len * (courses * 0.23) * 10 * 1.05);
+        const cementBags = Math.ceil((footingVol * 6.3) + (blocks / 60));
+        const sandTrips = Math.max(1, Math.ceil(((footingVol * 0.44) + (blocks / 60 * 0.14)) / 1.4));
+        const kokotoTrips = Math.max(1, Math.ceil((footingVol * 0.88) / 1.4));
+
+        items = [
+          { key: "block6", qty: blocks },
+          { key: "cement", qty: cementBags },
+          { key: "sand", qty: sandTrips },
+          { key: "kokoto", qty: kokotoTrips }
+        ];
+
+      } else if (currentStage === 'slab') {
+        title = currentLang === 'sw' ? "Makadirio: Jamvi la Sakafu (Floor Slab)" : "Estimate: Concrete Floor Slab";
+        const len = parseFloat(document.getElementById('slab-len').value) || 0;
+        const w = parseFloat(document.getElementById('slab-width').value) || 0;
+        const t = parseFloat(document.getElementById('slab-thick').value) || 0.10;
+
+        const vol = len * w * t;
+        const cementBags = Math.ceil(vol * 6.3);
+        const sandTrips = Math.max(1, Math.ceil((vol * 0.44) / 1.4));
+        const kokotoTrips = Math.max(1, Math.ceil((vol * 0.88) / 1.4));
+
+        items = [
+          { key: "cement", qty: cementBags },
+          { key: "sand", qty: sandTrips },
+          { key: "kokoto", qty: kokotoTrips }
+        ];
+
+      } else if (currentStage === 'roofing') {
+        title = currentLang === 'sw' ? "Makadirio: Paa & Mabati" : "Estimate: Roofing & Timber";
+        const len = parseFloat(document.getElementById('roof-len').value) || 0;
+        const w = parseFloat(document.getElementById('roof-width').value) || 0;
+        const style = document.getElementById('roof-style').value;
+
+        const pitchFactor = style === 'hip' ? 1.32 : 1.24;
+        const slopeArea = (len + 1.0) * (w + 1.0) * pitchFactor;
+        const sheets = Math.ceil((slopeArea / (3.0 * 0.85)) * 1.08);
+        const timber = Math.ceil((len * w) * 0.85);
+
+        items = [
+          { key: "mabati", qty: sheets },
+          { key: "timber", qty: timber }
+        ];
+
+      } else if (currentStage === 'plaster') {
+        title = currentLang === 'sw' ? "Makadirio: Plasta & Skimming" : "Estimate: Plastering & Skimming";
+        const area = parseFloat(document.getElementById('pls-area').value) || 0;
+        const sides = parseInt(document.getElementById('pls-sides').value) || 1;
+        const skim = document.getElementById('pls-skim').checked;
+
+        const totalArea = area * sides;
+        const cementBags = Math.ceil(totalArea / 11);
+        const sandTrips = Math.max(1, Math.ceil((totalArea * 0.022) / 1.4));
+
+        items = [
+          { key: "cement", qty: cementBags },
+          { key: "sand", qty: sandTrips }
+        ];
+        if (skim) {
+          items.push({ key: "gypsum", qty: Math.ceil(totalArea / 18) });
+        }
+
+      } else if (currentStage === 'fence') {
+        title = currentLang === 'sw' ? "Makadirio: Fensi ya Kiwanja" : "Estimate: Boundary Fence";
+        const len = parseFloat(document.getElementById('fnc-len').value) || 0;
+        const w = parseFloat(document.getElementById('fnc-width').value) || 0;
+        const h = parseFloat(document.getElementById('fnc-height').value) || 2.4;
+
+        const perim = Math.max(0, (2 * (len + w)) - 4.0);
+        const blocks = Math.ceil(perim * h * 10 * 1.05);
+        const pillars = Math.ceil(perim / 3.0) + 1;
+        const pillarVol = pillars * 0.23 * 0.23 * h;
+        const cementBags = Math.ceil((blocks / 60) + (pillarVol * 6.3));
+        const sandTrips = Math.max(1, Math.ceil((cementBags * 0.14) / 1.4));
+        const rebar12 = Math.ceil((pillars * 4 * (h + 0.5) / 12) * 1.05);
+
+        items = [
+          { key: "block6", qty: blocks },
+          { key: "cement", qty: cementBags },
+          { key: "sand", qty: sandTrips },
+          { key: "rebar12", qty: rebar12 }
+        ];
+      }
+
+      renderBOQ(title, items);
+    }
+
+    function renderBOQ(title, items) {
+      document.getElementById('boqTitle').textContent = title;
+      const tbody = document.getElementById('boqTableBody');
+      tbody.innerHTML = "";
+      currentBOQ = [];
+      currentTotal = 0;
+
+      items.forEach(item => {
+        const meta = prices[item.key];
+        const cost = item.qty * meta.price;
+        currentTotal += cost;
+        currentBOQ.push({ name: meta.name, qty: item.qty, unit: meta.unit, cost });
+
+        tbody.innerHTML += `
+          <tr>
+            <td class="py-2.5 font-medium text-slate-800">${meta.name}</td>
+            <td class="py-2.5 font-bold text-emerald-800">${item.qty.toLocaleString()}</td>
+            <td class="py-2.5 text-slate-500 text-xs">${meta.unit}</td>
+            <td class="py-2.5 text-right font-semibold">${formatTZS(cost)}</td>
+          </tr>
+        `;
+      });
+
+      document.getElementById('boqTotalCost').textContent = formatTZS(currentTotal);
+      renderSuppliers();
+    }
+
+    function addToMasterBasket() {
+      const stageTitle = document.getElementById('boqTitle').textContent;
+      masterBasket.push({ stage: stageTitle, items: [...currentBOQ], total: currentTotal });
+      const grandTotal = masterBasket.reduce((acc, s) => acc + s.total, 0);
+      document.getElementById('masterBasketBar').classList.remove('hidden');
+      document.getElementById('basketSummaryText').textContent = `${masterBasket.length} hatua | Jumla: ${formatTZS(grandTotal)}`;
+    }
+
+    function viewMasterBasket() {
+      if (!masterBasket.length) return;
+      const merged = {};
+      masterBasket.forEach(s => {
+        s.items.forEach(i => {
+          if (!merged[i.name]) merged[i.name] = { ...i };
+          else {
+            merged[i.name].qty += i.qty;
+            merged[i.name].cost += i.cost;
+          }
+        });
+      });
+      const tbody = document.getElementById('boqTableBody');
+      tbody.innerHTML = "";
+      let grand = 0;
+      Object.values(merged).forEach(m => {
+        grand += m.cost;
+        tbody.innerHTML += `
+          <tr>
+            <td class="py-2.5 font-medium text-slate-800">${m.name}</td>
+            <td class="py-2.5 font-bold text-emerald-800">${m.qty.toLocaleString()}</td>
+            <td class="py-2.5 text-slate-500 text-xs">${m.unit}</td>
+            <td class="py-2.5 text-right font-semibold">${formatTZS(m.cost)}</td>
+          </tr>
+        `;
+      });
+      currentTotal = grand;
+      document.getElementById('boqTitle').textContent = "MRADI MZIMA (Full Project BOQ)";
+      document.getElementById('boqTotalCost').textContent = formatTZS(grand);
+      renderSuppliers();
+    }
+
+    function clearMasterBasket() {
+      masterBasket = [];
+      document.getElementById('masterBasketBar').classList.add('hidden');
+      calculateCurrentStage();
+    }
+
+    function renderSuppliers() {
+      const zone = document.getElementById('zoneSelect').value;
+      const list = document.getElementById('supplierList');
+      list.innerHTML = "";
+
+      (SUPPLIERS[zone] || []).forEach((sup, idx) => {
+        const matCost = Math.round(currentTotal * sup.factor);
+        const grand = matCost + sup.delivery;
+        list.innerHTML += `
+          <div class="border border-slate-200 rounded-xl p-4 flex flex-col justify-between hover:border-emerald-500 transition bg-slate-50/50">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">${sup.badge}</span>
+                <span class="text-xs font-bold text-amber-600">${sup.rating}</span>
+              </div>
+              <h4 class="font-bold text-slate-900 text-sm">${sup.name}</h4>
+              <p class="text-[11px] text-slate-500 mt-0.5">📍 ${zone} • Usafiri: ${formatTZS(sup.delivery)}</p>
+              <div class="mt-3 pt-2 border-t border-slate-200">
+                <div class="text-[11px] text-slate-500">Jumla na Usafiri:</div>
+                <div class="text-base font-extrabold text-emerald-800">${formatTZS(grand)}</div>
+              </div>
+            </div>
+            <button onclick="openOrderModal('${sup.name}', ${grand}, '${sup.phone}')" class="mt-3 w-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold py-2.5 rounded-lg transition">
+              Funga Bei & Agiza
+            </button>
+          </div>
+        `;
+      });
+    }
+
+    function shareWhatsApp() {
+      const title = document.getElementById('boqTitle').textContent;
+      const lines = currentBOQ.map(i => `• ${i.name}: ${i.qty} ${i.unit} (${formatTZS(i.cost)})`).join("\n");
+      const msg = `*JengaSmart TZ - ${title}*\n\n${lines}\n\n*Jumla Elekezi: ${formatTZS(currentTotal)}*\nKokotoa bure: https://sameermhina.github.io/jengasmart-tz/`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    function openOrderModal(shopName, total, phone) {
+      selectedSupplier = { shopName, total, phone };
+      document.getElementById('modalShopName').textContent = shopName;
+      document.getElementById('modalZone').textContent = document.getElementById('zoneSelect').value;
+      document.getElementById('modalTotal').textContent = formatTZS(total);
+      document.getElementById('orderModal').classList.remove('hidden');
+      document.getElementById('orderModal').classList.add('flex');
+    }
+
+    function closeOrderModal() {
+      document.getElementById('orderModal').classList.add('hidden');
+      document.getElementById('orderModal').classList.remove('flex');
+    }
+
+    function confirmOrder() {
+      const buyer = document.getElementById('buyerPhone').value || "Mteja";
+      const method = document.getElementById('payMethod').value === 'escrow' ? "M-Pesa/Mixx Escrow" : "Pay on Delivery";
+      const zone = document.getElementById('zoneSelect').value;
+      const lines = currentBOQ.map(i => `- ${i.name}: ${i.qty} ${i.unit}`).join("\n");
+      const text = `Habari ${selectedSupplier.shopName}, nahitaji oda kupitia JengaSmart TZ:\n\nSite: ${zone}\nSimu: ${buyer}\nMalipo: ${method}\n\nVifaa:\n${lines}\n\nJumla (na usafiri): ${formatTZS(selectedSupplier.total)}`;
+      closeOrderModal();
+      window.open(`https://wa.me/${selectedSupplier.phone}?text=${encodeURIComponent(text)}`, "_blank");
+    }
+
+    function openAdminModal() {
+      const container = document.getElementById('adminPriceInputs');
+      container.innerHTML = "";
+      Object.keys(prices).forEach(k => {
+        container.innerHTML += `
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-slate-700 font-medium">${prices[k].name}</label>
+            <input type="number" id="adm-${k}" value="${prices[k].price}" class="w-28 border border-slate-300 rounded px-2 py-1 text-right font-bold" />
+          </div>
+        `;
+      });
+      document.getElementById('adminModal').classList.remove('hidden');
+      document.getElementById('adminModal').classList.add('flex');
+    }
+
+    function closeAdminModal() {
+      document.getElementById('adminModal').classList.add('hidden');
+      document.getElementById('adminModal').classList.remove('flex');
+    }
+
+    function saveAdminPrices() {
+      Object.keys(prices).forEach(k => {
+        const val = parseFloat(document.getElementById(`adm-${k}`).value);
+        if (val > 0) prices[k].price = val;
+      });
+      localStorage.setItem('jengasmart_prices', JSON.stringify(prices));
+      renderTicker();
+      calculateCurrentStage();
+      closeAdminModal();
+    }
+
+    function resetDefaultPrices() {
+      prices = JSON.parse(JSON.stringify(DEFAULT_PRICES));
+      localStorage.removeItem('jengasmart_prices');
+      renderTicker();
+      calculateCurrentStage();
+      closeAdminModal();
+    }
+
+    // Init
+    renderTicker();
+    calculateCurrentStage();
+  </script>
+</body>
+</html>
